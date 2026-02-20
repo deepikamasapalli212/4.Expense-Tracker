@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Expense Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+/* 💰 Professional Finance Background */
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white;
+}
+
+/* Glass Card */
+.container{
+    width:400px;
+    padding:30px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(15px);
+    box-shadow:0 0 40px rgba(0,0,0,0.4);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.balance{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:8px;
+    border:none;
+    outline:none;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    background:#00c6ff;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+ul{
+    list-style:none;
+    margin-top:20px;
+}
+
+li{
+    background:rgba(255,255,255,0.15);
+    padding:10px;
+    margin-bottom:10px;
+    border-radius:8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.income{
+    border-left:5px solid #00ff99;
+}
+
+.expense{
+    border-left:5px solid red;
+}
+
+.delete{
+    cursor:pointer;
+    color:red;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Expense Tracker</h1>
+
+    <div class="balance">
+        <h3>Balance</h3>
+        <h2 id="balance">&#8377; 0</h2>
+    </div>
+
+    <input type="text" id="desc" placeholder="Description">
+    <input type="number" id="amount" placeholder="Amount (+ income, - expense)">
+    <button onclick="addTransaction()">Add Transaction</button>
+
+    <ul id="list"></ul>
+</div>
+
+<script>
+
+let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
+const list = document.getElementById("list");
+const balance = document.getElementById("balance");
+
+function updateUI(){
+    list.innerHTML="";
+    let total = 0;
+
+    transactions.forEach((t,index)=>{
+        total += t.amount;
+
+        const li = document.createElement("li");
+        li.classList.add(t.amount > 0 ? "income" : "expense");
+
+        li.innerHTML = `
+            ${t.desc}
+            <span>&#8377; ${t.amount}</span>
+            <span class="delete" onclick="deleteTransaction(${index})">X</span>
+        `;
+
+        list.appendChild(li);
+    });
+
+    balance.innerHTML = "&#8377; " + total;
+    localStorage.setItem("transactions", JSON.stringify(transactions));
+}
+
+function addTransaction(){
+    const desc = document.getElementById("desc").value.trim();
+    const amount = parseFloat(document.getElementById("amount").value);
+
+    if(desc === "" || isNaN(amount)) return;
+
+    transactions.push({desc, amount});
+    document.getElementById("desc").value="";
+    document.getElementById("amount").value="";
+
+    updateUI();
+}
+
+function deleteTransaction(index){
+    transactions.splice(index,1);
+    updateUI();
+}
+
+updateUI();
+
+</script>
+
+</body>
+</html>
